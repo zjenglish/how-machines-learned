@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How the machines learned to talk</title>
+<meta name="claude:search" content="A long illustrated explainer about the AI boom, told with stick figures, hand-drawn diagrams and small animations. Readers toggle a time graph, train a two-knob learning machine, roll the dice on a next-word predictor and read a 70-year timeline. It looks like a hand-drawn blog post with comics, in the spirit of a long-form stick-figure essay.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Patrick+Hand&family=Literata:opsz,wght@7..72,400;7..72,600;7..72,800&family=Archivo:wght@700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday: a funny, long, curious blog essay for a smart friend
+   IDEA a hand-drawn long-form blog post: stick-figure comics in the margins of a big honest essay
+   PICTURE a time graph with a tiny person standing at the knee of the curve, toggled to "how it feels"
+   COLOUR white paper, near-black ink, one red for "you", one blue for the machine, yellow highlighter
+   TYPE Archivo 900 headings, Literata body, Patrick Hand for everything drawn
+   LAYOUT one reading column of 700px, comics break out to 980px, stacks naturally on a phone */
+:root{color-scheme:light;--bg:#ffffff;--ink:#1c1c1c;--soft:#6b6b6b;--line:#e6e6e6;--red:#e2412b;--blue:#1f5fd6;--hi:#fff3a3;--snow:#e8f1fb}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:20px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.7 Literata,Georgia,serif;overflow-x:clip}
+.col{max-width:700px;margin:0 auto;padding:0 max(18px,4vw)}
+.wide{max-width:980px;margin:28px auto;padding:0 max(14px,3vw)}
+h1{font:900 clamp(38px,6.4vw,64px)/1.02 Archivo,Arial,sans-serif;letter-spacing:-.025em;margin:40px 0 14px;text-wrap:balance}
+h2{font:900 clamp(26px,3.6vw,36px)/1.08 Archivo,Arial,sans-serif;letter-spacing:-.02em;margin:64px 0 10px;text-wrap:balance}
+h3{font:700 21px/1.25 Archivo,Arial,sans-serif;margin:34px 0 6px}
+.dek{font-size:20px;line-height:1.5;margin:0 0 6px}
+.by{color:var(--soft);font-size:15px;margin:0 0 20px}
+p{margin:0 0 18px}
+mark{background:linear-gradient(transparent 30%,var(--hi) 30%);color:inherit;padding:0 2px}
+.hand{font-family:"Patrick Hand","Comic Sans MS",cursive}
+.cap{font:19px/1.35 "Patrick Hand",cursive;color:var(--soft);text-align:center;margin:6px 0 0}
+.quote{font-size:19px;font-style:italic;border-left:4px solid var(--ink);padding:2px 0 2px 16px;margin:24px 0}
+.toc{display:flex;flex-wrap:wrap;gap:6px 14px;font:18px "Patrick Hand",cursive;margin:0 0 10px;padding:10px 0;border-top:2px solid var(--ink);border-bottom:2px solid var(--ink)}
+.toc a{color:var(--ink)}
+svg text{font-family:"Patrick Hand","Comic Sans MS",cursive}
+.fig{position:relative;min-height:360px;border:2px solid var(--ink);border-radius:6px;background:#fff}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.panels{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+.panel{border:2px solid var(--ink);border-radius:6px;background:#fff;margin:0}
+.panel svg{display:block;width:100%;height:auto}
+.panel figcaption{font:18px/1.3 "Patrick Hand",cursive;padding:8px 12px 10px;border-top:2px dashed var(--line)}
+.row4{grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr))}
+button{font:20px "Patrick Hand",cursive;min-height:44px;padding:6px 16px;border:2px solid var(--ink);border-radius:999px;background:#fff;color:var(--ink);cursor:pointer;box-shadow:3px 3px 0 var(--ink)}
+button:hover{background:var(--hi)}
+button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+button:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}
+.fn{min-height:26px;min-width:26px;padding:0 7px;font:15px/1 Archivo,Arial,sans-serif;box-shadow:none;border-width:1.5px;vertical-align:2px;margin-left:2px}
+.note{display:none;background:#f6f6f6;border-radius:6px;padding:12px 16px;font-size:15.5px;line-height:1.55;margin:-6px 0 18px}
+.note.on{display:block}
+.box{border:2px solid var(--ink);border-radius:8px;padding:16px 18px;margin:22px 0;background:#fff}
+.lab{display:grid;gap:16px;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);align-items:start}
+.knobs{display:flex;gap:14px;justify-content:center}
+.knob{text-align:center;font:18px/1.2 "Patrick Hand",cursive}
+.meter{height:22px;border:2px solid var(--ink);border-radius:999px;overflow:hidden;margin:6px 0 2px}
+.meter i{display:block;height:100%;background:var(--red);transition:width .2s}
+.small{font-size:14.5px;color:var(--soft)}
+.sent{font:24px/1.4 "Patrick Hand",cursive;min-height:72px;padding:10px 14px;border:2px dashed var(--ink);border-radius:8px;margin:0 0 12px}
+.sent b{color:var(--blue);font-weight:400;border-bottom:2px solid var(--blue)}
+.bars{display:grid;gap:6px}
+.bar{display:grid;grid-template-columns:7.5em minmax(0,1fr) 3.4em;gap:8px;align-items:center;font:19px "Patrick Hand",cursive;background:none;border:0;box-shadow:none;padding:2px 0;border-radius:4px;text-align:left;min-height:36px}
+.bar:hover{background:var(--hi)}
+.bar span.t{height:22px;background:var(--blue);border-radius:3px;transition:width .35s}
+.bar span.v{text-align:right;white-space:nowrap}
+.tl{list-style:none;margin:20px 0;padding:0;border-left:3px solid var(--ink)}
+.tl li{position:relative;padding:0 0 18px 26px}
+.tl li::before{content:"";position:absolute;left:-9px;top:8px;width:15px;height:15px;border-radius:50%;background:#fff;border:3px solid var(--ink)}
+.tl li.w{background:var(--snow);border-radius:0 8px 8px 0;padding-top:8px;padding-bottom:12px;margin-bottom:14px}
+.tl li.w::before{border-color:var(--blue);background:var(--snow)}
+.tl li.big::before{background:var(--red);border-color:var(--red)}
+.yr{font:900 19px Archivo,Arial,sans-serif;display:block}
+.hz{display:grid;gap:8px;margin:18px 0}
+.hrow{display:grid;grid-template-columns:minmax(0,9.5em) minmax(0,1fr);gap:10px;align-items:center}
+.hrow .nm{font-size:15px;line-height:1.25}
+.hrow .nm small{display:block;color:var(--soft);font-size:13.5px}
+.track{position:relative;height:30px;background:linear-gradient(90deg,var(--line) 0 1px,transparent 1px 36%,var(--line) 36% calc(36% + 1px),transparent calc(36% + 1px) 72%,var(--line) 72% calc(72% + 1px),transparent calc(72% + 1px) calc(100% - 1px),var(--line) calc(100% - 1px))}
+.track i{position:absolute;left:0;top:3px;bottom:3px;background:var(--blue);border-radius:3px;transform-origin:left;animation:grow 1.2s ease-out both}
+.track em{position:absolute;top:2px;font:19px/26px "Patrick Hand",cursive;font-style:normal;white-space:nowrap;padding-left:6px}
+.axis{display:grid;grid-template-columns:minmax(0,9.5em) minmax(0,1fr);gap:10px;font:16px "Patrick Hand",cursive;color:var(--soft)}
+.axis div:last-child{position:relative;height:24px}.axis span{position:absolute;transform:translateX(-50%);white-space:nowrap}.axis span:first-child{transform:none}.axis span:last-child{transform:translateX(-100%)}
+ul.tight{padding-left:22px;margin:0 0 18px}
+ul.tight li{margin-bottom:8px}
+.src{font-size:14.5px;line-height:1.5;color:var(--soft)}
+.src li{margin-bottom:6px}
+footer{border-top:2px solid var(--ink);margin-top:60px;padding:22px 0 50px}
+@keyframes draw{from{stroke-dashoffset:var(--len)}to{stroke-dashoffset:0}}
+@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@keyframes wig{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}
+@keyframes flake{from{transform:translateY(-20px)}to{transform:translateY(230px)}}
+@keyframes blink{0%,100%{opacity:.25}50%{opacity:1}}
+.bob{animation:bob 2.2s ease-in-out infinite}
+.wig{transform-box:fill-box;transform-origin:50% 100%;animation:wig 1.4s ease-in-out infinite}
+.fl{animation:flake linear infinite}
+.blink{animation:blink 1.6s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media(max-width:720px){.lab{grid-template-columns:minmax(0,1fr)}body{font-size:16.5px}}
+@media(max-width:600px){.hrow,.axis{grid-template-columns:minmax(0,7em) minmax(0,1fr)}.bar{grid-template-columns:6.5em minmax(0,1fr) 3em}}
+</style>
+</head>
+<body>
+
+<article>
+<header class="col">
+<h1>How the machines learned to talk</h1>
+<p class="dek">A stick-figure guide to the AI boom: where it came from, how it actually works, and where exactly we're standing right now.</p>
+<p class="by">Drafted by Jeeves for Zach, December 2026. Inspired by Tim Urban's 2015 Wait But Why post on the AI revolution, eleven years later.</p>
+</header>
+
+<div class="wide">
+  <div class="fig" id="hero" style="min-height:clamp(330px,46vw,470px)"><svg id="heroSvg" role="img" aria-label="A graph of human progress over time. The line stays flat for a long time and then shoots almost straight up. A small stick figure stands where it starts to climb."></svg></div>
+  <div class="btns" style="justify-content:center"><button id="heroBtn" type="button">Now show me how it feels from in here</button></div>
+</div>
+
+<div class="col">
+<nav class="toc" aria-label="Sections"><a href="#traveler">The time traveler</a><a href="#what">What AI is</a><a href="#knobs">How it learns</a><a href="#road">The 70-year road</a><a href="#recipe">The recipe</a><a href="#word">The next-word trick</a><a href="#upgrades">Four upgrades</a><a href="#here">Where here is</a><a href="#next">What's next</a></nav>
+
+<p>Look at that graph. The little guy is us. Behind him, a few hundred thousand years of humans doing pretty much the same thing every day. In front of him, a line that goes almost straight up.</p>
+<p>That's a scary place to stand. Except here's the thing about standing on a time graph: <mark>you can't see what's to your right.</mark> Push the button above. That's what it actually feels like to be him. Pretty normal. A Tuesday.</p>
+<p>In 2015, Tim Urban wrote a famous post arguing we were standing right at that bend, and that artificial intelligence was the thing that would make the line go vertical. At the time, the smartest AI on Earth could beat you at chess and sort of tell a cat from a dog in a photo. Most people read the post, said "whoa," and went back to their lives.</p>
+<p>Eleven years later, we can check the forecast. This is the story of what happened, how it works under the hood, and where "here" actually is.</p>
+
+<h2 id="traveler">The 2015 time traveler</h2>
+<p>Tim's post opened with a guy from 1750 brought forward to 2015. He sees cars, phones, and video calls, and the shock is so big it might literally kill him. Let's run a smaller version. Grab someone from 2015, only eleven years back, and sit them at a laptop today.</p>
+</div>
+
+<div class="wide"><div class="panels">
+  <figure class="panel"><svg viewBox="0 0 440 300" id="tt1" role="img" aria-label="A 2015 stick figure asks a laptop to write a quiz in Spanish and English. The laptop says done."></svg><figcaption>2015 guy, testing the laptop: "Write me a fitness quiz in Spanish and English, with an answer key."</figcaption></figure>
+  <figure class="panel"><svg viewBox="0 0 440 300" id="tt2" role="img" aria-label="The same stick figure with arms thrown up, hair standing on end."></svg><figcaption>Ten seconds later.</figcaption></figure>
+</div></div>
+
+<div class="col">
+<p>In 2015, Siri set timers and misheard your mom's name. Today our visitor could talk to a computer in plain English, ask it to explain photosynthesis to a ninth grader, then ask it to make that a little funnier, then have it build a working website about photosynthesis, then watch it fix its own bugs. They could see video of things that never happened that looks completely real. They could watch a program take a vague instruction and quietly work on it for an afternoon.</p>
+<p>Would they die? Probably not. But they'd be rattled in a way that a person going from 2004 to 2015 would not be. Smartphones were a big deal, but you could explain them: "it's a phone, plus a computer, plus a camera." Our 2015 visitor has no box to put this in. <mark>The computer understands them.</mark> Nothing in their life prepared them for that.</p>
+<p>That's the pattern Tim was writing about: each jump in progress comes faster than the last one, because each era has better tools for making the next one.<button class="fn" type="button" data-n="1" aria-expanded="false">1</button></p>
+<div class="note" id="n1">Futurist Ray Kurzweil calls this the Law of Accelerating Returns. It's a pattern, not a law of physics. Plenty of technologies sped up and then stalled (think of passenger jet speeds, which peaked with the Concorde). Keep that in your pocket; it matters at the end.</div>
+
+<h2 id="what">First: what are we even talking about?</h2>
+<p>Three quick cleanups.</p>
+<p><b>Stop picturing robots.</b> AI is the brain. A robot is just a body it might live in, and most AI has no body at all. When you talk to ChatGPT or Claude, there's no robot. There's a huge file of numbers on a computer in a warehouse somewhere.</p>
+<p><b>AI is a moving target.</b> John McCarthy, the guy who coined the term in 1956, complained that "as soon as it works, no one calls it AI anymore." Spam filters, GPS directions, autocorrect, Netflix recommendations: all AI, none of it feels like AI.</p>
+<p><b>There are two totally different ways to build it,</b> and the switch from the first way to the second is basically the whole story.</p>
+</div>
+
+<div class="wide"><div class="panels">
+  <figure class="panel"><svg viewBox="0 0 440 320" id="rules" role="img" aria-label="A stick figure buried under a growing list of rules for what a cat is."></svg><figcaption>The old way: write the rules yourself. "A cat has fur, pointy ears, whiskers..." Then someone shows you a hairless cat in a dark room.</figcaption></figure>
+  <figure class="panel"><svg viewBox="0 0 440 320" id="learn" role="img" aria-label="A stick figure feeding a huge pile of labeled photos into a machine that figures out cats on its own."></svg><figcaption>The new way: show the machine ten million labeled photos and let it work out what "cat" means by itself.</figcaption></figure>
+</div></div>
+
+<div class="col">
+<p>For about 40 years, the smart money was on the old way. Experts sat down and typed out rules: if the patient has a fever and a rash, then check for measles. This works great for chess, which has clear rules. It falls apart for almost everything people do without thinking, like recognizing your friend's face or understanding a joke. Nobody can write down the rules for those. We don't know them. We just do them.</p>
+<p>Computer scientists call this Moravec's paradox: the hard stuff (calculus, chess) is easy for computers, and the easy stuff (seeing, walking, small talk) is brutally hard.<button class="fn" type="button" data-n="2" aria-expanded="false">2</button> The new way, learning from examples, is what finally cracked the easy stuff.</p>
+<div class="note" id="n2">Your brain had hundreds of millions of years of evolution to get good at seeing and moving. It's had a few thousand years to get good at long division. That's why a $5 calculator beats you at arithmetic and a $5 million robot still struggles to fold laundry.</div>
+
+<h2 id="knobs">How a machine "learns": the knob model</h2>
+<p>Here's the whole idea of modern AI in one picture. Imagine a machine covered in knobs. You put something in one end, it spits a guess out the other, and every knob changes the guess a little.</p>
+<p>At the start, the knobs are set randomly, so the guesses are garbage. Then you do this, over and over:</p>
+<ul class="tight"><li><b>Guess.</b> Run an example through the machine.</li><li><b>Check.</b> Compare the guess to the right answer. How wrong was it?</li><li><b>Nudge.</b> Turn every knob a tiny bit in whichever direction would have made it less wrong.</li></ul>
+<p>That's it. Below is a machine with only two knobs, trying to learn how practice time relates to free throws. Press Train and watch it figure out the pattern without anyone telling it the rule.</p>
+</div>
+
+<div class="wide"><div class="box">
+  <div class="lab">
+    <div><div class="fig" style="min-height:300px;border:0"><svg id="fitSvg" role="img" aria-label="Scatter plot of practice minutes against free throws made, with a line the machine adjusts as it learns."></svg></div></div>
+    <div>
+      <div class="knobs"><div class="knob"><svg id="k1" width="110" height="110" viewBox="0 0 110 110" aria-hidden="true"></svg><div>Knob 1: steepness</div></div><div class="knob"><svg id="k2" width="110" height="110" viewBox="0 0 110 110" aria-hidden="true"></svg><div>Knob 2: starting point</div></div></div>
+      <p class="hand" style="font-size:20px;margin:14px 0 0">How wrong it is: <span id="errTxt"></span></p>
+      <div class="meter"><i id="errBar"></i></div>
+      <p class="hand" style="font-size:19px;margin:6px 0 0">Nudges so far: <span id="steps">0</span></p>
+      <div class="btns"><button id="trainBtn" type="button">Train</button><button id="nudgeBtn" type="button">One nudge</button><button id="scrBtn" type="button">Scramble knobs</button></div>
+    </div>
+  </div>
+  <p class="small" style="margin:4px 0 0">Made-up data: 24 imaginary players, minutes of practice per day vs. free throws made out of 10.</p>
+</div></div>
+
+<div class="col">
+<p>Two knobs, and it learned a straight line. Not impressive. Now scale up. GPT-3, the 2020 model that first got researchers buzzing, had <mark>175 billion knobs.</mark> The biggest models today have far more. With that many knobs, the "pattern" a machine can learn stops being a straight line and starts being things like grammar, sarcasm, how to write Python, and what makes a good soccer drill.</p>
+<p>The official name for this knob machine is a <b>neural network</b>, because it was loosely inspired by brain cells passing signals to each other. The knobs are called <b>parameters</b> or <b>weights</b>. The nudging is called <b>training</b>. You now understand the core of a field that got two people Nobel Prizes in 2024.<button class="fn" type="button" data-n="3" aria-expanded="false">3</button></p>
+<div class="note" id="n3">The 2024 Nobel Prize in Physics went to John Hopfield and Geoffrey Hinton for early work on neural networks. The Chemistry prize went partly to Demis Hassabis and John Jumper of Google DeepMind for AlphaFold, an AI that predicts the 3D shape of proteins, a problem biologists had chewed on for 50 years.</div>
+
+<h2 id="road">The 70-year road (with two winters)</h2>
+<p>None of this is new. The knob machine was invented in the 1950s. So why did it take until the 2020s to work? Here's the road, including the stretches where everyone gave up.</p>
+</div>
+
+<div class="wide"><div class="fig" style="min-height:250px"><svg id="hype" role="img" aria-label="A hand-drawn line of excitement about AI from 1950 to 2026. It rises, crashes into two snowy winters in the 1970s and late 1980s, then climbs steeply after 2012."></svg></div><p class="cap">The AI excitement-o-meter. Blue snowy stretches are the "AI winters," when funding and interest froze.</p></div>
+
+<div class="col">
+<ul class="tl">
+<li><span class="yr">1950</span>Alan Turing asks "Can machines think?" and proposes a test: if you can't tell you're chatting with a machine, maybe the question doesn't matter.</li>
+<li class="big"><span class="yr">1956</span>A summer workshop at Dartmouth names the field "artificial intelligence." The organizers' proposal said a group of smart people could make "a significant advance" on it in one summer. That summer is now about 70 years long.</li>
+<li><span class="yr">1958</span>Frank Rosenblatt builds the Perceptron, the first knob machine that learns. The New York Times reports the Navy expects it to one day walk, talk, see, write, reproduce itself and be conscious. It could tell apart simple shapes.</li>
+<li><span class="yr">1966</span>ELIZA, a chatbot "therapist," mostly repeats your sentences back as questions. People pour their hearts out to it anyway. Remember that one.</li>
+<li class="w"><span class="yr">1974 to 1980: first winter</span>The big promises don't arrive. Governments cut the money. Saying "AI" on a grant application becomes career poison.</li>
+<li><span class="yr">1980s</span>"Expert systems" boom: the old way, thousands of hand-typed rules. In 1986, researchers including Geoffrey Hinton popularize backpropagation, the math for nudging every knob at once. Hardly anyone has the computers or data to use it yet.</li>
+<li class="w"><span class="yr">1987 to early 1990s: second winter</span>Rule systems prove brittle and expensive. The market collapses. Winter again.</li>
+<li><span class="yr">1997</span>IBM's Deep Blue beats world chess champion Garry Kasparov. Mostly brute force: it checked around 200 million positions a second. Impressive, but narrow.</li>
+<li><span class="yr">2011</span>IBM's Watson wins Jeopardy. Siri launches on the iPhone.</li>
+<li class="big"><span class="yr">2012</span>The big bang. A neural network called AlexNet crushes a famous photo-recognition contest, beating the next-best entry by a mile. The secret ingredient: graphics chips built for video games, which turned out to be perfect for turning billions of knobs at once.</li>
+<li><span class="yr">2016</span>Google DeepMind's AlphaGo beats Go champion Lee Sedol 4 games to 1. Go has more possible board positions than atoms in the universe, so brute force can't work. In game 2, it plays a move (Move 37) that experts first called a mistake and later called beautiful.</li>
+<li class="big"><span class="yr">2017</span>Google researchers publish "Attention Is All You Need," introducing the <b>Transformer</b>, a knob-machine design that reads a whole passage at once and figures out which words matter to which. It's the T in GPT. Almost every chatbot you've heard of runs on it.</li>
+<li><span class="yr">2020</span>OpenAI's GPT-3, with 175 billion knobs, can write essays, poems and code. Researchers are amazed. Everyone else hasn't heard of it yet.</li>
+<li class="big"><span class="yr">November 30, 2022</span>ChatGPT launches as a free website. It reaches an estimated 100 million users in about two months, then the fastest growth of any consumer app ever.</li>
+<li><span class="yr">2023</span>GPT-4, Claude and Gemini arrive. AI scores well on the bar exam, AP tests and medical licensing questions. Every school in America has the same staff meeting.</li>
+<li><span class="yr">2024</span>"Reasoning" models learn to think step by step before answering, and suddenly get much better at math and science. AI researchers win two Nobel Prizes.</li>
+<li><span class="yr">2025</span>The year of agents: AI that doesn't just answer but uses tools, opens files, runs code, browses the web, and works through a long job on its own.</li>
+<li class="big"><span class="yr">2026</span>Agents handle jobs that take a skilled person a full workday or more, at least some of the time. The draft you're reading was written by one.</li>
+</ul>
+
+<h2 id="recipe">The recipe: why 2012, and not 1958?</h2>
+<p>The knob idea was there in 1958. What was missing were the other two ingredients. Modern AI is a cake with three ingredients, and for 50 years we only had the recipe.</p>
+</div>
+
+<div class="wide"><figure class="panel"><svg viewBox="0 0 600 300" id="cake" role="img" aria-label="A stick figure baker with three bags labeled data, compute and algorithms, pouring them into a bowl that makes a cake labeled AI."></svg><figcaption>Data is the flour. Compute is the oven. Algorithms are the recipe. You need all three, and you need a lot of the first two.</figcaption></figure></div>
+
+<div class="col">
+<ul class="tight">
+<li><b>Data (the flour).</b> To learn what a cat is, the machine needs millions of cat photos. To learn language, it needs a large chunk of everything humans ever wrote. Before the internet, that pile didn't exist in one place.</li>
+<li><b>Compute (the oven).</b> Turning billions of knobs billions of times takes absurd computing power. Video game chips made it cheap enough around 2012. Since then, the computing used to train the top models has grown roughly four to five times every single year.<button class="fn" type="button" data-n="4" aria-expanded="false">4</button></li>
+<li><b>Algorithms (the recipe).</b> Smarter designs, like the Transformer, get more learning out of the same flour and oven.</li>
+</ul>
+<div class="note" id="n4">That estimate comes from Epoch AI, a research group that tracks training runs. Four to five times a year compounds fast: over ten years, that's a factor in the millions. In 2019 the AI researcher Rich Sutton wrote a short essay called "The Bitter Lesson," arguing that the 70-year history of AI teaches one thing: clever human-designed shortcuts lose, and simple methods that can soak up more computing win. So far he's been right.</div>
+<p>Here's what surprised almost everyone, including Tim's 2015 post. He listed three possible routes to human-level AI: copy the brain, simulate evolution, or build an AI that improves itself. What actually happened was closest to the first, but much dumber than anyone expected: <mark>take a fairly simple knob machine, make it gigantic, and feed it the internet.</mark> It kept getting better every time we made it bigger. Researchers call these "scaling laws," and they're the reason companies are now building data centers the size of small towns.</p>
+
+<h2 id="word">The weird trick: predict the next word</h2>
+<p>So what exactly is ChatGPT doing? This is the part that sounds too simple to be true. A large language model is trained on one task: <b>read some text, guess the next word.</b> That's the whole job. Try being one:</p>
+</div>
+
+<div class="wide"><div class="box">
+  <div class="sent" id="sent" aria-live="polite"></div>
+  <div class="bars" id="bars"></div>
+  <div class="btns"><button id="rollBtn" type="button">Roll the dice: pick the next word</button><button id="wordReset" type="button">Start over</button></div>
+  <p class="small" style="margin:0">Tap any word to choose it yourself. The odds are made up for this toy. A real model weighs about 100,000 possible word pieces at every step, using all of its billions of knobs.</p>
+</div></div>
+
+<div class="col">
+<p>"That's just fancy autocomplete," people say. And yes, it is. But think about what it takes to be <i>really good</i> at autocomplete. To predict the next word in a chemistry textbook, you have to know some chemistry. To predict what a character says next in a novel, you have to track who's angry at whom. To predict the last line of a mystery, "and the killer was...," you have to have actually followed the clues.</p>
+<p>Push a knob machine hard enough on next-word prediction across trillions of words, and to get better at it, it's forced to build an internal model of grammar, facts, reasoning, people, and code. Nobody programmed any of that in. <mark>It's what the knobs settled into because it helped predict the next word.</mark> This is also why it sometimes makes things up with total confidence: it was trained to produce a likely-sounding next word, and a likely-sounding answer isn't always a true one.</p>
+
+<h2 id="upgrades">From parrot to coworker: four upgrades</h2>
+<p>A raw next-word predictor is weird to talk to. Ask it a question and it might just continue with three more questions, because that's what text on the internet often looks like. Getting from that to a useful assistant took four upgrades, roughly in this order.</p>
+</div>
+
+<div class="wide"><div class="panels row4">
+  <figure class="panel"><svg viewBox="0 0 240 220" id="u1" aria-hidden="true"></svg><figcaption><b>1. Read everything</b> (2018 to now). "Pretraining." Next-word guessing on a huge slice of the internet, books and code. Smart but feral.</figcaption></figure>
+  <figure class="panel"><svg viewBox="0 0 240 220" id="u2" aria-hidden="true"></svg><figcaption><b>2. Learn manners</b> (2022). People rate answers thumbs up or down, and the knobs get nudged toward helpful, honest, polite. This is what made ChatGPT feel like a someone.</figcaption></figure>
+  <figure class="panel"><svg viewBox="0 0 240 220" id="u3" aria-hidden="true"></svg><figcaption><b>3. Think before talking</b> (2024). Reasoning models write out steps on a scratch pad first, check their work, and back up when they're wrong.</figcaption></figure>
+  <figure class="panel"><svg viewBox="0 0 240 220" id="u4" aria-hidden="true"></svg><figcaption><b>4. Get hands</b> (2025 to now). Agents use tools: they search, run code, edit files and click through websites, then keep going until the job is done.</figcaption></figure>
+</div></div>
+
+<div class="col">
+<p>Upgrade four is the big one for "where here is." A chatbot answers. An agent <i>works</i>. You can hand it a goal, "build me a quiz app for my ninth graders" or "find every grant I qualify for and rank them," and it will make a plan, try things, hit errors, fix them, and come back with a result. That changes the question from "how smart is it?" to "how long can it work on its own before it gets lost?"</p>
+
+<h2 id="here">So where is "here"?</h2>
+<p>Tim's post sorted AI into three calibers:</p>
+<ul class="tight">
+<li><b>Narrow AI:</b> great at one thing (chess, spam, directions). In 2015, this was all we had.</li>
+<li><b>General AI (AGI):</b> as smart as a person across the board.</li>
+<li><b>Superintelligence (ASI):</b> way smarter than any person at almost everything.</li>
+</ul>
+<p>So which one is 2026? Honestly, <mark>none of the three boxes fits.</mark> Today's AI is general: the same model writes poems, debugs code, explains tax law and plans a lesson. But it's lopsided in a way nobody predicted. Researchers call it the <b>jagged frontier</b>.</p>
+</div>
+
+<div class="wide"><figure class="panel" style="max-width:640px;margin:0 auto"><svg viewBox="0 0 520 440" id="jag" role="img" aria-label="A dashed circle labeled human skills, with a spiky blue shape labeled AI that pokes far outside the circle in some places and caves far inside it in others."></svg><figcaption>The dashed circle is a skilled human. The blue spiky blob is a top AI model. It's superhuman in some directions and worse than a 7-year-old in others.</figcaption></figure></div>
+
+<div class="col">
+<p>An AI model can solve contest math problems that stump most math teachers, then miscount the objects in a photo. It can write a decent grant proposal in a minute, then not remember you exist tomorrow unless someone builds it a memory. This jaggedness is why smart people look at the same AI and come away with opposite opinions. One person poked a spike. The other person poked a dent.</p>
+
+<h3>The best single ruler we have</h3>
+<p>Since "how smart is it" is a mess, a research group called METR asked a cleaner question: <b>how long a task can an AI finish?</b> They took a few hundred real tasks (mostly software and research work), timed how long each takes a skilled human, then checked which ones each AI could finish on its own at least half the time. Here's what they measured:</p>
+</div>
+
+<div class="wide" style="max-width:860px"><div class="box">
+  <p class="hand" style="font-size:22px;margin:0 0 4px">Longest task (in human time) the AI can finish about half the time</p>
+  <div class="hz" id="hz"></div>
+  <div class="axis"><div></div><div><span style="left:0">1 sec</span><span style="left:36%">1 min</span><span style="left:72%">1 hour</span><span style="left:100%">1 day</span></div></div>
+  <p class="small" style="margin:10px 0 0">Source: METR, Time Horizon 1.1 results file, values as published. The scale is logarithmic: a minute is 60 seconds, an hour is 60 minutes, so each gridline is a giant leap from the last. The newest models measured in METR's November 2026 update are past the right edge of this chart.</p>
+</div></div>
+
+<div class="col">
+<p>Read that chart slowly. In 2019, the best model could handle a task that takes a person three seconds. In 2023, about four minutes. In early 2025, about an hour. By spring 2026, <mark>a task that takes a skilled person around two full workdays.</mark> METR's latest update, from November 2026, says these time horizons are now "doubling roughly every 3.6 months," and reports estimates "of up to 27 hours" on part of their newest, hardest tasks.</p>
+<p>Two honest caveats. "Half the time" means half the time: at an 80% success bar the numbers are several times shorter. And these are mostly coding and research tasks, where checking the answer is easy. Folding laundry is still on the short end of the jagged blob.</p>
+<p>But here's why the chart matters. That's a doubling, then another, then another, and it hasn't bent yet. If you were standing on that chart, it would look a lot like the graph at the top of this page.</p>
+
+<h2>Why it still feels normal</h2>
+<p>If all this is true, why does Tuesday still feel like Tuesday? Three reasons.</p>
+<p><b>1. Our brains think in straight lines.</b> We guess the next five years by looking at the last five. With something that doubles every few months, the last five years are a terrible guide to the next five.</p>
+<p><b>2. We notice the dents, not the spikes.</b> The time a chatbot invented a fake quote goes viral. The time it quietly wrote a working app in an hour doesn't.</p>
+<p><b>3. The goalposts move.</b> In 2015, "a computer you can talk to like a person" would have counted as science fiction. Now it's a free app, so it doesn't count. McCarthy was right: once it works, nobody calls it AI.</p>
+</div>
+
+<div class="wide"><figure class="panel"><svg viewBox="0 0 600 360" id="fork" role="img" aria-label="Three stick figures at a fork in the road. One road launches up like a rocket, one levels off, one climbs steadily."></svg><figcaption>Where the road might go from here. Serious, smart people stand at all three signposts.</figcaption></figure></div>
+
+<div class="col">
+<h2 id="next">What's next: three roads</h2>
+<p><b>The rocket.</b> The newest wrinkle is that AI now does a real share of the work of building better AI: writing code, running experiments, reading papers. That's the "AI that improves itself" path from Tim's 2015 list, showing up for real, just slowly and with humans still in charge. If that loop speeds up, progress could go from fast to something we don't have a word for.</p>
+<p><b>The S-curve.</b> Every exponential in history eventually flattened. Good human-written data is running low, data centers need power plants, and some skills (like real-world common sense) may not fall to the same trick. On this road AI ends up as huge as electricity or the internet, which is still enormous, but not sci-fi.</p>
+<p><b>The steady climb.</b> Somewhere in between: it keeps getting better at a fast but human pace, and we spend the next decade figuring out what to do with it.</p>
+<p>Whichever road it is, the big unsolved problem is the same one Tim ended on in 2015. Researchers call it <b>alignment</b>: when you build something that can work on its own and maybe outthink you, how do you make sure it actually wants what you want? Nobody knows how to fully guarantee that yet. A lot of the smartest people in the field now work on just that question.</p>
+
+<h3>And if you teach high school</h3>
+<ul class="tight">
+<li>Your students have a tutor, a ghostwriter and a cheat code in their pocket, all at once. The assignments that survive are the ones where the thinking happens in the room: talk, movement, building, explaining out loud.</li>
+<li>The jagged frontier is the lesson. Teach students to check the spikes and catch the dents. "Where could this be wrong?" is the new reading skill.</li>
+<li>The time-horizon chart applies to you too. Whatever AI can't do for teachers this year, check again in six months.</li>
+</ul>
+
+<p style="margin-top:34px">So: what does it feel like to stand here? Like a Tuesday. A Tuesday on the steep part of the curve, with fog to the right.</p>
+</div>
+
+<footer class="col">
+<h3 style="margin-top:0">Sources</h3>
+<ul class="src">
+<li>Tim Urban, "The AI Revolution: The Road to Superintelligence," Wait But Why, January 22, 2015. <a href="https://waitbutwhy.com/2015/01/artificial-intelligence-revolution-1.html">waitbutwhy.com</a></li>
+<li>METR, "Measuring AI Ability to Complete Long Tasks" (March 2025) and Time Horizon 1.1 results data; "Q4 2026 capability update" (November 20, 2026). <a href="https://metr.org/time-horizons/">metr.org/time-horizons</a>, <a href="https://metr.org/blog/2026-11-20-q4-2026-capability-update/">metr.org/blog</a></li>
+<li>Vaswani et al., "Attention Is All You Need," 2017. <a href="https://arxiv.org/abs/1706.03762">arxiv.org/abs/1706.03762</a></li>
+<li>Epoch AI, trends in training compute for notable AI models. <a href="https://epoch.ai/trends">epoch.ai/trends</a></li>
+<li>Rich Sutton, "The Bitter Lesson," 2019. <a href="http://www.incompleteideas.net/IncIdeas/BitterLesson.html">incompleteideas.net</a></li>
+<li>Nobel Prize announcements, Physics and Chemistry 2024. <a href="https://www.nobelprize.org/prizes/physics/2024/summary/">nobelprize.org</a></li>
+<li>McCarthy et al., Dartmouth Summer Research Project proposal, 1955; Turing, "Computing Machinery and Intelligence," 1950.</li>
+</ul>
+<p class="small">Full disclosure: this was drafted by an AI agent (Claude, working as Jeeves) from an outline, a reading of the 2015 post, and METR's published data. The jagged frontier applies to this page too, so poke it.</p>
+</footer>
+</article>
+
+<script>
+{
+const NS='http://www.w3.org/2000/svg';
+const INK='#1c1c1c',RED='#e2412b',BLUE='#1f5fd6';
+const POSE={stand:[[-13,-32],[13,-32]],up:[[-17,-74],[17,-74]],point:[[-12,-32],[26,-54]],think:[[-12,-32],[7,-60]],hold:[[-16,-46],[18,-46]],type:[[16,-40],[22,-36]],cheer:[[-17,-74],[13,-32]]};
+function guy(x,y,s,pose,o){o=o||{};const c=o.c||INK;const [a,b]=POSE[pose||'stand'];
+  const head=o.bot?`<rect x="-11" y="-78" width="22" height="20" rx="4" fill="#fff"/><circle cx="-4" cy="-69" r="2" fill="${c}"/><circle cx="4" cy="-69" r="2" fill="${c}"/>`:`<circle cx="0" cy="-67" r="10" fill="#fff"/>`;
+  const face=o.bot?'':(o.shock?`<circle cx="-3.5" cy="-69" r="1.6" fill="${c}"/><circle cx="3.5" cy="-69" r="1.6" fill="${c}"/><ellipse cx="0" cy="-62" rx="2.6" ry="3.2" fill="${c}"/>`:`<circle cx="-3.5" cy="-69" r="1.4" fill="${c}"/><circle cx="3.5" cy="-69" r="1.4" fill="${c}"/>`);
+  const hair=o.hair?`<path d="M-9 -74 L-12 -86 M-4 -77 L-5 -90 M2 -77 L3 -91 M7 -75 L11 -87"/>`:'';
+  return `<g transform="translate(${x} ${y}) scale(${s||1})" stroke="${c}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"${o.cls?` class="${o.cls}"`:''}>${hair}${head}${face}<path d="M0 -57 L0 -26 M0 -26 L-11 0 M0 -26 L11 0 M0 -49 L${a[0]} ${a[1]} M0 -49 L${b[0]} ${b[1]}"/></g>`;}
+function say(x,y,lines,o){o=o||{};const fs=o.fs||19,lh=fs*1.15,w=o.w||Math.max(...lines.map(l=>l.length))*fs*.46+22,h=lines.length*lh+14;const tx=o.tx!=null?o.tx:x+18,ty=o.ty!=null?o.ty:y+h+16;
+  return `<g><path d="M${x+14} ${y+h-1} L${tx} ${ty} L${x+34} ${y+h-1}" fill="#fff" stroke="${INK}" stroke-width="2"/><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="12" fill="#fff" stroke="${INK}" stroke-width="2"/><path d="M${x+15} ${y+h-1} L${x+33} ${y+h-1}" stroke="#fff" stroke-width="3"/>${lines.map((l,i)=>`<text x="${x+11}" y="${y+10+fs*.85+i*lh}" font-size="${fs}" fill="${o.col||INK}">${l}</text>`).join('')}</g>`;}
+const put=(id,html)=>{const e=document.getElementById(id);if(e)e.innerHTML=html;};
+const ground=(w,y)=>`<path d="M10 ${y} Q ${w/2} ${y+3} ${w-10} ${y}" stroke="${INK}" stroke-width="2" fill="none"/>`;
+const laptop=(x,y,c,w)=>{w=w||80;return `<g transform="translate(${x} ${y})"><rect x="0" y="-${w*.68}" width="${w}" height="${w*.66}" rx="4" fill="#fff" stroke="${INK}" stroke-width="3"/><rect x="6" y="-${w*.68-6}" width="${w-12}" height="${w*.66-12}" fill="${c||'#eef3fd'}"/><path d="M-10 0 L${w+10} 0" stroke="${INK}" stroke-width="4" stroke-linecap="round"/></g>`;};
+
+/* hero */
+const hs=document.getElementById('heroSvg');let feel=false;
+function drawHero(){const W=hs.clientWidth,H=hs.clientHeight;if(!W)return;const m={l:46,r:18,t:22,b:46};const iw=W-m.l-m.r,ih=H-m.t-m.b;
+  const f=t=>Math.pow(t,9)*0.92+t*0.04;const pts=[];for(let i=0;i<=120;i++){const t=i/120;pts.push([m.l+t*iw,m.t+ih-f(t)*ih]);}
+  const path='M'+pts.map(p=>p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' L');const st=0.86;const sx=m.l+st*iw,sy=m.t+ih-f(st)*ih;const s=Math.max(.7,Math.min(1.15,H/420));
+  let h=`<defs><linearGradient id="fog" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".18" stop-color="#fff" stop-opacity="1"/></linearGradient></defs>`;
+  h+=`<path d="M${m.l} ${m.t} L${m.l} ${m.t+ih} L${W-m.r} ${m.t+ih}" stroke="${INK}" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+  h+=`<text x="${m.l+8}" y="${m.t+16}" font-size="19" fill="${INK}">human progress</text><text x="${W-m.r}" y="${m.t+ih+30}" font-size="19" text-anchor="end" fill="${INK}">time</text>`;
+  h+=`<path id="curve" d="${path}" stroke="${BLUE}" stroke-width="5" fill="none" stroke-linecap="round" pathLength="1" style="stroke-dasharray:1;--len:1;animation:draw 2.2s ease-out both"/>`;
+  const marks=[[.12,'fire, language'],[.45,'farming'],[.7,'printing press'],[.8,'steam engine']];if(W>560)marks.forEach(([t,l])=>{const x=m.l+t*iw,y=m.t+ih-f(t)*ih;h+=`<circle cx="${x}" cy="${y}" r="4" fill="${INK}"/><text x="${x}" y="${y-12}" font-size="16" text-anchor="middle" fill="#6b6b6b">${l}</text>`;});
+  h+=guy(sx,sy,s,feel?'stand':'up',{c:RED,shock:!feel});
+  if(feel){h+=`<rect x="${sx+16*s}" y="0" width="${W}" height="${H}" fill="url(#fog)"/><text x="${Math.min(W-30,sx+70*s)}" y="${m.t+ih/2}" font-size="44" fill="#c9c9c9" text-anchor="middle" class="blink">?</text>`;
+    const bx=Math.max(m.l+6,sx-26*s-206);h+=say(bx,Math.max(8,sy-170*s),['Seems pretty normal.'],{fs:20,tx:sx-6,ty:sy-80*s});}
+  else{const bx=Math.max(m.l+6,sx-26*s-206);h+=say(bx,Math.max(30,sy-150*s),['Wait. Is it supposed','to go straight up?'],{fs:20,tx:sx-10,ty:sy-78*s});
+    h+=`<text x="${sx+20*s}" y="${sy-8}" font-size="18" fill="${RED}">you</text>`;}
+  hs.innerHTML=h;}
+const roH=new ResizeObserver(drawHero);roH.observe(hs);
+document.getElementById('heroBtn').addEventListener('click',e=>{feel=!feel;e.currentTarget.textContent=feel?'Zoom back out':'Now show me how it feels from in here';drawHero();});
+
+/* time traveler */
+put('tt1',ground(440,268)+guy(110,268,1.3,'point')+laptop(240,268,0,140)+`<text x="254" y="196" font-size="16" fill="${BLUE}">Listo! 10 preguntas</text><text x="254" y="216" font-size="16" fill="${BLUE}">10 questions</text><text x="254" y="236" font-size="16" fill="${BLUE}">+ answer key :)</text>`+say(40,20,['Write me a fitness quiz','in Spanish and English.'])+`<text x="22" y="290" font-size="16" fill="#6b6b6b">2015</text>`);
+put('tt2',ground(440,268)+`<g class="bob">${guy(130,268,1.4,'up',{shock:true,hair:true})}</g>`+laptop(250,268,0,140)+say(170,22,['IT UNDERSTOOD ME.','WHO IS IN THERE?!'],{tx:150,ty:150})+`<text x="300" y="290" font-size="16" fill="#6b6b6b">also 2015 guy</text>`);
+
+/* rules vs learning */
+const rl=['has fur','pointy ears','whiskers','meows','unless sphynx','unless asleep','unless photo dark','unless cartoon','unless it is a fox','unless ...'];
+put('rules',ground(440,300)+guy(90,300,1.2,'think',{shock:true})+rl.map((r,i)=>`<text x="182" y="${36+i*25}" font-size="19" fill="${i>3?RED:INK}">${i+1}. ${r}</text>`).join('')+`<path d="M170 20 L170 290" stroke="${INK}" stroke-width="2"/>`+say(20,40,['one more','rule...'],{fs:18,tx:80,ty:170}));
+let pile='';for(let i=0;i<9;i++){const x=20+(i%3)*34,y=150+Math.floor(i/3)*30;pile+=`<rect x="${x}" y="${y}" width="40" height="30" rx="3" fill="#fff" stroke="${INK}" stroke-width="2" transform="rotate(${(i*37%17)-8} ${x+20} ${y+15})"/><path d="M${x+12} ${y+20} l4 -9 l4 6 l4 -6 l4 9" stroke="${INK}" stroke-width="1.6" fill="none"/>`;}
+put('learn',ground(440,300)+pile+guy(150,300,1.1,'hold')+`<path d="M170 250 L215 250" stroke="${INK}" stroke-width="2" marker-end="url(#ar)"/><defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="${INK}"/></marker></defs><rect x="220" y="150" width="150" height="130" rx="10" fill="#eef3fd" stroke="${BLUE}" stroke-width="3"/>`+[0,1,2,3,4].map(i=>`<circle cx="${245+i*25}" cy="180" r="8" fill="#fff" stroke="${BLUE}" stroke-width="2"/><path d="M${245+i*25} 180 l0 -6" stroke="${BLUE}" stroke-width="2" class="wig" style="animation-delay:${i*.2}s"/>`).join('')+`<text x="295" y="225" font-size="20" text-anchor="middle" fill="${BLUE}">learning machine</text><text x="295" y="260" font-size="18" text-anchor="middle" fill="${BLUE}">"cat" = 97% sure</text>`+say(150,20,['10 million cat photos.','Figure it out.'],{tx:160,ty:200}));
+
+/* knob trainer */
+const D=[];let seed=7;const rnd=()=>{seed=seed*16807%2147483647;return seed/2147483647;};
+for(let i=0;i<24;i++){const x=4+rnd()*54;const y=Math.max(0,Math.min(10,1.2+x*0.12+(rnd()-.5)*2.6));D.push([x,y]);}
+let w=-0.05,b=8.5,steps=0,timer=null;const lr=0.25;
+const xs=x=>x/60;
+function loss(){return D.reduce((s,[x,y])=>s+(w*x+b-y)**2,0)/D.length;}
+function nudge(){let gw=0,gb=0;D.forEach(([x,y])=>{const e=w*x+b-y;gw+=e*xs(x);gb+=e;});gw/=D.length;gb/=D.length;w-=lr*gw/60*1.2;b-=lr*gb;steps++;}
+const fs=document.getElementById('fitSvg');
+function knob(id,v,lo,hi,col){const a=-135+270*Math.max(0,Math.min(1,(v-lo)/(hi-lo)));const r=a*Math.PI/180;const x=55+34*Math.sin(r),y=55-34*Math.cos(r);
+  let t='';for(let i=0;i<=10;i++){const q=(-135+27*i)*Math.PI/180;t+=`<path d="M${55+44*Math.sin(q)} ${55-44*Math.cos(q)} L${55+50*Math.sin(q)} ${55-50*Math.cos(q)}" stroke="${INK}" stroke-width="2"/>`;}
+  put(id,t+`<circle cx="55" cy="55" r="38" fill="#fff" stroke="${INK}" stroke-width="3"/><path d="M55 55 L${x} ${y}" stroke="${col}" stroke-width="5" stroke-linecap="round"/><circle cx="55" cy="55" r="5" fill="${INK}"/>`);}
+function drawFit(){const W=fs.clientWidth,H=fs.clientHeight;if(!W)return;const m={l:44,r:12,t:14,b:40};const X=x=>m.l+x/60*(W-m.l-m.r),Y=y=>m.t+(1-y/10)*(H-m.t-m.b);
+  let h=`<path d="M${m.l} ${m.t} L${m.l} ${H-m.b} L${W-m.r} ${H-m.b}" stroke="${INK}" stroke-width="2.5" fill="none"/>`;
+  [0,5,10].forEach(v=>h+=`<text x="${m.l-8}" y="${Y(v)+6}" font-size="16" text-anchor="end" fill="${INK}">${v}</text>`);
+  [0,30,60].forEach(v=>h+=`<text x="${X(v)}" y="${H-m.b+22}" font-size="16" text-anchor="middle" fill="${INK}">${v}</text>`);
+  h+=`<text x="${W-m.r}" y="${H-4}" font-size="17" text-anchor="end" fill="#6b6b6b">minutes of practice</text><text x="${m.l+6}" y="${m.t+12}" font-size="17" fill="#6b6b6b">free throws made</text>`;
+  D.forEach(([x,y])=>{h+=`<path d="M${X(x)} ${Y(y)} L${X(w*x+b)<0?X(x):X(x)} ${Y(Math.max(-2,Math.min(12,w*x+b)))}" stroke="${RED}" stroke-width="1.2" opacity=".45"/><circle cx="${X(x)}" cy="${Y(y)}" r="5.5" fill="#fff" stroke="${INK}" stroke-width="2.2"/>`;});
+  const y0=w*0+b,y1=w*60+b;h+=`<clipPath id="cp"><rect x="${m.l}" y="${m.t}" width="${W-m.l-m.r}" height="${H-m.t-m.b}"/></clipPath><path clip-path="url(#cp)" d="M${X(0)} ${Y(y0)} L${X(60)} ${Y(y1)}" stroke="${BLUE}" stroke-width="4" stroke-linecap="round"/>`;
+  fs.innerHTML=h;const L=loss();knob('k1',w,-0.15,0.25,BLUE);knob('k2',b,-2,10,BLUE);
+  document.getElementById('errTxt').textContent=L<1.2?'about as good as a line can get':L<4?'getting there':L<15?'pretty wrong':'wildly wrong';
+  document.getElementById('errBar').style.width=Math.min(100,Math.sqrt(L)/6*100)+'%';document.getElementById('steps').textContent=steps;}
+const roF=new ResizeObserver(drawFit);roF.observe(fs);
+function stop(){if(timer){clearInterval(timer);timer=null;document.getElementById('trainBtn').textContent='Train';}}
+document.getElementById('trainBtn').addEventListener('click',e=>{if(timer){stop();return;}e.currentTarget.textContent='Pause';let n=0;timer=setInterval(()=>{for(let k=0;k<3;k++)nudge();drawFit();if(++n>=90)stop();},60);});
+document.getElementById('nudgeBtn').addEventListener('click',()=>{stop();nudge();drawFit();});
+document.getElementById('scrBtn').addEventListener('click',()=>{stop();w=(Math.random()-.5)*0.3;b=Math.random()*10;steps=0;drawFit();});
+
+/* hype band */
+const hy=document.getElementById('hype');
+function drawHype(){const W=hy.clientWidth,H=hy.clientHeight;if(!W)return;const m={l:16,r:16,t:20,b:40};const X=y=>m.l+(y-1950)/(76)*(W-m.l-m.r),Y=v=>m.t+(1-v)*(H-m.t-m.b);
+  const pts=[[1950,.12],[1956,.3],[1962,.42],[1970,.46],[1974,.14],[1980,.16],[1984,.4],[1987,.42],[1990,.12],[1995,.16],[1997,.26],[2005,.22],[2011,.3],[2012,.36],[2016,.48],[2020,.56],[2022,.82],[2024,.9],[2026,.98]];
+  let h='';[[1974,1980],[1987,1993]].forEach(([a,c])=>{h+=`<rect x="${X(a)}" y="${m.t-10}" width="${X(c)-X(a)}" height="${H-m.b-m.t+10}" fill="#e8f1fb"/>`;for(let i=0;i<7;i++){const fx=X(a)+(i*37%100)/100*(X(c)-X(a));h+=`<text x="${fx}" y="${m.t}" font-size="16" fill="${BLUE}" class="fl" style="animation-duration:${4+i%3}s;animation-delay:${-i*.7}s">*</text>`;}
+    h+=`<text x="${(X(a)+X(c))/2}" y="${H-m.b-8}" font-size="16" text-anchor="middle" fill="${BLUE}">winter</text>`;});
+  const d='M'+pts.map(([x,v])=>X(x).toFixed(1)+' '+Y(v).toFixed(1)).join(' L');
+  h+=`<path d="${d}" stroke="${RED}" stroke-width="4" fill="none" stroke-linejoin="round" stroke-linecap="round" pathLength="1" style="stroke-dasharray:1;--len:1;animation:draw 2.4s ease-out both"/>`;
+  h+=`<path d="M${m.l} ${H-m.b} L${W-m.r} ${H-m.b}" stroke="${INK}" stroke-width="2.5"/>`;
+  const ticks=W<520?[1950,1990,2026]:[1950,1960,1970,1980,1990,2000,2010,2026];ticks.forEach(t=>h+=`<text x="${X(t)}" y="${H-m.b+24}" font-size="16" text-anchor="${t===2026?'end':t===1950?'start':'middle'}" fill="${INK}">${t}</text>`);
+  if(W>=520){[[1958,'Perceptron'],[1997,'Deep Blue'],[2012,'AlexNet'],[2022,'ChatGPT']].forEach(([y,l])=>{const v=pts.reduce((p,q)=>Math.abs(q[0]-y)<Math.abs(p[0]-y)?q:p)[1];h+=`<text x="${X(y)}" y="${Y(v)-12}" font-size="16" text-anchor="${y===2022?'end':'middle'}" fill="${INK}">${l}</text>`;});}
+  hy.innerHTML=h;}
+const roY=new ResizeObserver(drawHype);roY.observe(hy);
+
+/* cake */
+const bag=(x,l,c)=>`<g transform="translate(${x} 270)"><path d="M0 0 L0 -70 Q 4 -86 20 -90 L66 -90 Q 82 -86 86 -70 L86 0 Z" fill="#fff" stroke="${INK}" stroke-width="3"/><text x="43" y="-34" font-size="17" text-anchor="middle" fill="${c}">${l}</text></g>`;
+put('cake',ground(600,270)+bag(14,'data',INK)+bag(106,'compute',RED)+bag(198,'algorithms',BLUE)+guy(318,270,1.15,'hold')+`<g transform="translate(440 270)"><rect x="-62" y="-54" width="124" height="54" rx="8" fill="#ffe08a" stroke="${INK}" stroke-width="3"/><rect x="-46" y="-98" width="92" height="44" rx="8" fill="#ffe08a" stroke="${INK}" stroke-width="3"/><path d="M-46 -85 Q 0 -72 46 -85" stroke="#fff" stroke-width="6" fill="none"/><text x="0" y="-20" font-size="24" text-anchor="middle" fill="${INK}">AI</text><path d="M0 -100 L0 -120" stroke="${INK}" stroke-width="3"/><path d="M0 -136 Q 8 -126 0 -120 Q -8 -126 0 -136" fill="${RED}" class="blink"/></g>`+guy(560,270,1.1,'up',{shock:true})+say(300,22,['1958: we had the recipe.','2012: we got the oven.'],{tx:548,ty:160}));
+
+/* next word */
+const T={'':[['practiced',.46],['went',.2],['lost',.13],['ate',.1],['danced',.05],['levitated',.01]],
+'practiced':[['in',.38],['for',.27],['until',.17],['hard',.12],['underwater',.01]],
+'practiced in':[['the',.62],['heavy',.2],['a',.1],['silence',.05]],
+'practiced in the':[['rain',.41],['gym',.3],['dark',.14],['parking',.1],['library',.02]],
+'practiced for':[['two',.35],['an',.3],['the',.2],['hours',.1]],
+'practiced until':[['dark',.48],['dinner',.25],['someone',.12],['Coach',.1]],
+'went':[['home',.4],['to',.35],['out',.15],['viral',.05]],
+'lost':[['again',.3],['the',.3],['their',.2],['a',.1]],
+'ate':[['pizza',.5],['together',.2],['everything',.15],['oranges',.1]]};
+const START='After school, the soccer team';let picked=[];
+function renderWord(){const key=picked.join(' ');const opts=T[key];
+  document.getElementById('sent').innerHTML=START+' '+picked.map(p=>`<b>${p}</b>`).join(' ')+(opts?' ___':'.');
+  const bars=document.getElementById('bars');
+  if(!opts){bars.innerHTML=`<p class="hand" style="font-size:20px;margin:0">This toy model ran out of words. A real one would keep going, one word at a time, for thousands of words.</p>`;return;}
+  const mx=opts[0][1];bars.innerHTML=opts.map(([wd,p],i)=>`<button class="bar" type="button" data-i="${i}"><span>${wd}</span><span class="t" style="width:${p/mx*100}%"></span><span class="v">${Math.round(p*100)}%</span></button>`).join('');}
+function pick(i){const opts=T[picked.join(' ')];if(!opts)return;picked.push(opts[i][0]);renderWord();}
+document.getElementById('bars').addEventListener('click',e=>{const b=e.target.closest('.bar');if(b)pick(+b.dataset.i);});
+document.getElementById('rollBtn').addEventListener('click',()=>{const opts=T[picked.join(' ')];if(!opts){picked=[];renderWord();return;}const tot=opts.reduce((s,o)=>s+o[1],0);let r=Math.random()*tot;for(let i=0;i<opts.length;i++){r-=opts[i][1];if(r<=0){pick(i);return;}}pick(0);});
+document.getElementById('wordReset').addEventListener('click',()=>{picked=[];renderWord();});
+renderWord();
+
+/* four upgrades */
+const books=[0,1,2,3,4,5].map(i=>`<rect x="${20+i*14}" y="${120-(i%3)*8}" width="12" height="${60+(i%3)*8}" fill="${['#ffe08a','#cfe0fb','#fff'][i%3]}" stroke="${INK}" stroke-width="2"/>`).join('');
+put('u1',ground(240,200)+books+`<rect x="16" y="180" width="94" height="6" fill="${INK}"/>`+guy(160,200,1,'hold',{bot:true,c:BLUE})+`<rect x="168" y="128" width="30" height="22" fill="#fff" stroke="${BLUE}" stroke-width="2" transform="rotate(-8 183 139)"/>`+`<text x="120" y="40" font-size="18" fill="${BLUE}" class="blink">...and then...</text>`);
+put('u2',ground(240,200)+guy(70,200,1,'stand',{bot:true,c:BLUE})+guy(170,200,1,'up')+`<g class="bob"><path d="M150 70 l0 -18 q0 -8 8 -10 l4 0 0 12 14 0 q6 0 5 7 l-4 14 q-1 5 -6 5 l-21 0 z" fill="#ffe08a" stroke="${INK}" stroke-width="2"/></g>`+say(20,20,['Happy to help!'],{fs:17,tx:70,ty:110}));
+put('u3',ground(240,200)+guy(70,200,1,'think',{bot:true,c:BLUE})+`<circle cx="98" cy="112" r="4" fill="#fff" stroke="${INK}" stroke-width="2"/><circle cx="110" cy="96" r="6" fill="#fff" stroke="${INK}" stroke-width="2"/><g class="bob"><rect x="104" y="14" width="126" height="76" rx="14" fill="#fff" stroke="${INK}" stroke-width="2"/><text x="114" y="38" font-size="15" fill="${INK}">step 1: 12 x 4</text><text x="114" y="58" font-size="15" fill="${RED}">= 46? no, 48</text><text x="114" y="78" font-size="15" fill="${INK}">step 2: ...</text></g>`);
+put('u4',ground(240,200)+guy(80,200,1,'type',{bot:true,c:BLUE})+laptop(104,200,0,120)+`<g transform="translate(40 118)" class="wig"><path d="M0 0 l-18 -22 m4 -2 l-8 6" stroke="${INK}" stroke-width="4" stroke-linecap="round"/></g><text x="116" y="140" font-size="15" fill="${BLUE}">tests:</text><text x="116" y="160" font-size="15" fill="${BLUE}">12/12 pass</text><text x="20" y="40" font-size="17" fill="${INK}">search, code, files,</text><text x="20" y="60" font-size="17" fill="${INK}">browser, repeat</text>`);
+
+/* jagged frontier */
+const sk=[['contest math',1.7],['common sense',.7],['coding',1.6],['folding laundry',.25],['translation',1.45],['remembering you',.4],['writing fast',1.55],['counting in photos',.55],['trivia',1.75],['knowing when it is wrong',.6],['explaining',1.35],['planning a long project',.85]];
+(function(){const cx=260,cy=222,R=100;let pts=[],lab='';sk.forEach(([n,v],i)=>{const a=i/sk.length*2*Math.PI-Math.PI/2,a2=a+Math.PI/sk.length;pts.push([cx+R*v*Math.cos(a),cy+R*v*Math.sin(a)]);pts.push([cx+R*.95*Math.cos(a2),cy+R*.95*Math.sin(a2)]);
+  const lr=R*Math.max(v,1)+22,lx=cx+lr*Math.cos(a),ly=cy+lr*Math.sin(a);const anc=Math.cos(a)>.3?'start':Math.cos(a)<-.3?'end':'middle';const parts=n.length>16?[n.split(' ').slice(0,Math.ceil(n.split(' ').length/2)).join(' '),n.split(' ').slice(Math.ceil(n.split(' ').length/2)).join(' ')]:[n];
+  parts.forEach((p,j)=>lab+=`<text x="${lx}" y="${ly+5+(j-(parts.length-1)/2)*18}" font-size="17" text-anchor="${anc}" fill="${v>=1?BLUE:RED}">${p}</text>`);});
+  put('jag',`<circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="${INK}" stroke-width="2.5" stroke-dasharray="7 7"/><path d="M${pts.map(p=>p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' L')} Z" fill="#1f5fd633" stroke="${BLUE}" stroke-width="3" stroke-linejoin="round"/>`+lab+`<text x="${cx}" y="${cy+6}" font-size="20" text-anchor="middle" fill="${INK}">human level</text>`);})();
+
+/* time horizons (METR TH1.1, minutes) */
+const HZ=[['GPT-2','Feb 2019',0.053778],['GPT-4','Mar 2023',3.987428],['o1','Dec 2024',38.831588],['Claude 3.7 Sonnet','Feb 2025',60.388937],['Claude Opus 4.5','Nov 2025',292.994594],['Claude Opus 4.6','Feb 2026',718.80683],['Claude Mythos Preview','Apr 2026',1044.780145]];
+const fmt=m=>m<1?Math.round(m*60)+' seconds':m<55?Math.round(m)+' minutes':m<90?'about 1 hour':(m/60).toFixed(m<600?1:0)+' hours';
+const lo=Math.log(1/60),hi=Math.log(1440);
+document.getElementById('hz').innerHTML=HZ.map(([n,d,m],i)=>{const p=(Math.log(m)-lo)/(hi-lo)*100;const inside=p>62;return `<div class="hrow"><div class="nm">${n}<small>${d}</small></div><div class="track"><i style="width:${p}%;animation-delay:${i*.15}s"></i><em style="${inside?`right:${100-p}%;color:#fff;padding-right:8px`:`left:${p}%`}">${fmt(m)}</em></div></div>`;}).join('');
+
+/* fork */
+put('fork',`<path d="M30 330 L250 270" stroke="${INK}" stroke-width="3" fill="none"/><path d="M250 270 Q 400 250 430 70" stroke="${RED}" stroke-width="4" fill="none" stroke-dasharray="10 8"/><path d="M250 270 Q 380 200 580 190" stroke="${BLUE}" stroke-width="4" fill="none" stroke-dasharray="10 8"/><path d="M250 270 L580 290" stroke="${INK}" stroke-width="4" fill="none" stroke-dasharray="10 8"/>`
+ +`<g class="bob"><path d="M430 62 l-12 30 l24 0 z" fill="${RED}" stroke="${INK}" stroke-width="2"/></g><text x="452" y="84" font-size="21" fill="${RED}">the rocket</text><text x="470" y="176" font-size="21" fill="${BLUE}">the S-curve</text><text x="430" y="324" font-size="21" fill="${INK}">the steady climb</text>`
+ +guy(160,320,1.05,'point')+guy(215,305,1.05,'think')+guy(95,338,1.05,'up',{shock:true})+say(20,40,['Which one','are we on?'],{tx:95,ty:250}));
+
+/* footnotes */
+document.querySelectorAll('.fn').forEach(bt=>bt.addEventListener('click',()=>{const n=document.getElementById('n'+bt.dataset.n);const on=n.classList.toggle('on');bt.setAttribute('aria-expanded',on);}));
+}
+</script>
+</body>
+</html>
