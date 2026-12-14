@@ -82,6 +82,24 @@ ul.tight{padding-left:22px;margin:0 0 18px}
 ul.tight li{margin-bottom:8px}
 .src{font-size:14.5px;line-height:1.5;color:var(--soft)}
 .src li{margin-bottom:6px}
+.score{margin:0}
+.srow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;padding:12px 0;border-bottom:1px dashed #cfcfcf}
+.srow:last-child{border-bottom:0}
+.srow .q{font-size:16.5px;line-height:1.4}
+.srow .q small{display:block;color:var(--soft);font-size:14.5px;margin-top:3px}
+.chip{font:18px/1 "Patrick Hand",cursive;border:2px solid currentColor;border-radius:999px;padding:5px 11px;white-space:nowrap;align-self:start}
+.c-early{color:var(--red)}.c-right{color:var(--blue)}.c-wrong{color:var(--ink)}.c-yet{color:var(--soft)}
+.tally{display:flex;height:30px;border:2px solid var(--ink);border-radius:6px;overflow:hidden;margin:6px 0 4px}
+.tally span{display:flex;align-items:center;justify-content:center;color:#fff;font:17px "Patrick Hand",cursive;min-width:0;overflow:hidden;white-space:nowrap}
+.lines{display:grid;gap:12px}
+.lrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);border:2px solid var(--ink);border-radius:8px;overflow:hidden;background:#fff}
+.lrow>div{padding:12px 14px;font:400 16px/1.5 Literata,Georgia,serif;letter-spacing:0;text-wrap:pretty}
+.lrow .said{background:var(--snow)}
+.lrow .then{border-left:2px dashed var(--ink)}
+.lrow b.k{display:block;font:19px/1.1 "Patrick Hand",cursive;margin-bottom:4px}
+.lrow .said b.k{color:var(--blue)}.lrow .then b.k{color:var(--red)}
+.lrow .then.held b.k{color:#1d7a3a}
+@media(max-width:600px){.lrow{grid-template-columns:minmax(0,1fr)}.lrow .then{border-left:0;border-top:2px dashed var(--ink)}}
 footer{border-top:2px solid var(--ink);margin-top:60px;padding:22px 0 50px}
 @keyframes draw{from{stroke-dashoffset:var(--len)}to{stroke-dashoffset:0}}
 @keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
@@ -104,7 +122,8 @@ footer{border-top:2px solid var(--ink);margin-top:60px;padding:22px 0 50px}
 <header class="col">
 <h1>How the machines learned to talk</h1>
 <p class="dek">A stick-figure guide to the AI boom: where it came from, how it actually works, and where exactly we're standing right now.</p>
-<p class="by">Drafted by Jeeves for Zach, December 2026. Inspired by Tim Urban's 2015 Wait But Why post on the AI revolution, eleven years later.</p>
+<p class="by">By Zach English, December 2026. Inspired by Tim Urban's 2015 Wait But Why post on the AI revolution, eleven years later.</p>
+<p class="by">For teachers: written for grade 9 and up, about 25 minutes to read with the two games. A printable <a href="worksheet.pdf">reading guide worksheet</a> goes with it.</p>
 </header>
 
 <div class="wide">
@@ -113,7 +132,7 @@ footer{border-top:2px solid var(--ink);margin-top:60px;padding:22px 0 50px}
 </div>
 
 <div class="col">
-<nav class="toc" aria-label="Sections"><a href="#traveler">The time traveler</a><a href="#what">What AI is</a><a href="#knobs">How it learns</a><a href="#road">The 70-year road</a><a href="#recipe">The recipe</a><a href="#word">The next-word trick</a><a href="#upgrades">Four upgrades</a><a href="#here">Where here is</a><a href="#next">What's next</a></nav>
+<nav class="toc" aria-label="Sections"><a href="#traveler">The time traveler</a><a href="#what">What AI is</a><a href="#knobs">How it learns</a><a href="#road">The 70-year road</a><a href="#recipe">The recipe</a><a href="#word">The next-word trick</a><a href="#upgrades">Four upgrades</a><a href="#here">Where here is</a><a href="#forecasts">The forecasts, scored</a><a href="#lines">The lines we drew</a><a href="#next">What's next</a></nav>
 
 <p>Look at that graph. The little guy is us. Behind him, a few hundred thousand years of humans doing pretty much the same thing every day. In front of him, a line that goes almost straight up.</p>
 <p>That's a scary place to stand. Except here's the thing about standing on a time graph: <mark>you can't see what's to your right.</mark> Push the button above. That's what it actually feels like to be him. Pretty normal. A Tuesday.</p>
@@ -281,6 +300,36 @@ footer{border-top:2px solid var(--ink);margin-top:60px;padding:22px 0 50px}
 <p>Two honest caveats. "Half the time" means half the time: at an 80% success bar the numbers are several times shorter. And these are mostly coding and research tasks, where checking the answer is easy. Folding laundry is still on the short end of the jagged blob.</p>
 <p>But here's why the chart matters. That's a doubling, then another, then another, and it hasn't bent yet. If you were standing on that chart, it would look a lot like the graph at the top of this page.</p>
 
+</div>
+
+<div class="col">
+<h2 id="forecasts">The forecasts, scored</h2>
+<p>Here's the fun part of being eleven years down the road: we can grade the homework. Back in 2015, a lot of these predictions sounded like science fiction. Some came true early. Some missed badly. Here's the report card.</p>
+</div>
+
+<div class="wide" style="max-width:860px"><div class="box">
+  <p class="hand" style="font-size:22px;margin:0">How the predictions did</p>
+  <div class="tally" id="tally" role="img" aria-label="Bar showing how many predictions came true early, came true, were wrong or late, and have not happened yet"></div>
+  <p class="small" id="tallyKey" style="margin:0 0 6px"></p>
+  <div class="score" id="score"></div>
+</div></div>
+
+<div class="col">
+<p>Look at the red ones. <mark>When the experts were wrong, they were usually wrong in the slow direction.</mark> Go came about a decade early. The math olympiad came while even the optimist gave it about one chance in six. And every time researchers were surveyed again, they moved their own date for human-level AI closer.</p>
+<p>But the misses matter too. Geoffrey Hinton, one of the Nobel winners from earlier, said in 2016 to stop training radiologists. Ten years later there's a shortage of them. AI got very good at reading scans, and the jobs grew anyway. Being right about the technology is not the same as being right about what people will do with it.</p>
+
+<h2 id="lines">The lines we drew</h2>
+<p>For decades, people said some version of: "We'll know it's serious when AI can do <i>X</i>. And when it can, we'll slow down, or lock it up, or take it seriously." So what happened when we actually got to <i>X</i>?</p>
+</div>
+
+<div class="wide"><figure class="panel" style="max-width:760px;margin:0 auto"><svg viewBox="0 0 600 300" id="goal" role="img" aria-label="A stick figure carries a goalpost farther down the field. Faded old goalposts stand behind him where the line used to be."></svg><figcaption>The goalpost problem: every time AI reaches the line, someone picks up the line and carries it.</figcaption></figure></div>
+
+<div class="wide" style="max-width:860px"><div class="lines" id="lineList"></div></div>
+
+<div class="col">
+<p>Notice the pattern. The safety plans the labs wrote for themselves sometimes worked: in 2025, two labs turned on stronger protections <i>before</i> they had proof they needed them. That is the system working the way it was designed. But the promises to pause, the government rules, and the old "keep it in a box" ideas mostly bent when they ran into competition. <mark>The lines got moved by the same people who drew them.</mark></p>
+<p>That's not a reason to panic, and it's not a reason to relax. It's a reason to pay attention, because the next lines are being drawn right now.</p>
+
 <h2>Why it still feels normal</h2>
 <p>If all this is true, why does Tuesday still feel like Tuesday? Three reasons.</p>
 <p><b>1. Our brains think in straight lines.</b> We guess the next five years by looking at the last five. With something that doubles every few months, the last five years are a terrible guide to the next five.</p>
@@ -317,6 +366,13 @@ footer{border-top:2px solid var(--ink);margin-top:60px;padding:22px 0 50px}
 <li>Rich Sutton, "The Bitter Lesson," 2019. <a href="http://www.incompleteideas.net/IncIdeas/BitterLesson.html">incompleteideas.net</a></li>
 <li>Nobel Prize announcements, Physics and Chemistry 2024. <a href="https://www.nobelprize.org/prizes/physics/2024/summary/">nobelprize.org</a></li>
 <li>McCarthy et al., Dartmouth Summer Research Project proposal, 1955; Turing, "Computing Machinery and Intelligence," 1950.</li>
+<li>Forecasts: Grace et al., "When Will AI Exceed Human Performance?" 2017, <a href="https://arxiv.org/abs/1705.08807">arxiv.org/abs/1705.08807</a>; AI Impacts 2022 survey, <a href="https://aiimpacts.org/2022-expert-survey-on-progress-in-ai/">aiimpacts.org</a>; Grace et al. 2023 survey, <a href="https://arxiv.org/abs/2401.02843">arxiv.org/abs/2401.02843</a>.</li>
+<li>Go: MIT Technology Review, January 27, 2016, <a href="https://www.technologyreview.com/2016/01/27/109178/googles-ai-masters-the-game-of-go-a-decade-earlier-than-expected/">technologyreview.com</a>. Math olympiad: Christiano and Yudkowsky bet, <a href="https://www.lesswrong.com/posts/sWLLdG6DWJEy3CH7n/imo-challenge-bet-with-eliezer">lesswrong.com</a>; Google DeepMind, July 21, 2025, <a href="https://deepmind.google/discover/blog/advanced-version-of-gemini-with-deep-think-officially-achieves-gold-medal-standard-at-the-international-mathematical-olympiad/">deepmind.google</a>.</li>
+<li>Trucks: TechCrunch, May 1, 2025, <a href="https://techcrunch.com/2025/05/01/aurora-launches-commercial-self-driving-truck-service-in-texas">techcrunch.com</a>. Robotaxis: Electrek, April 22, 2026, <a href="https://electrek.co/2026/04/22/tesla-elon-musk-unsupervised-fsd-consumer-cars-q4-delay-again/">electrek.co</a>; TechCrunch, March 27, 2026, <a href="https://techcrunch.com/2026/03/27/waymo-skyrocketing-ridership-in-one-chart/">techcrunch.com</a>.</li>
+<li>Turing test: Jones and Bergen, 2025, <a href="https://arxiv.org/abs/2503.23674">arxiv.org/abs/2503.23674</a>. Kurzweil: Science Friday, 2024, <a href="https://www.sciencefriday.com/segments/ray-kurzweil-the-singularity-is-nearer-book/">sciencefriday.com</a>. Radiologists: Fortune, 2026, <a href="https://fortune.com/2026/05/04/godfather-of-ai-geoffrey-hinton-radiologists-future-of-work-tech-ai-job-anxiety/">fortune.com</a>.</li>
+<li>Lines: AI-Box Experiment, <a href="https://yudkowsky.net/singularity/aibox/">yudkowsky.net</a>; ChatGPT plugins, <a href="https://openai.com/index/chatgpt-plugins/">openai.com</a>; ChatGPT agent, <a href="https://openai.com/index/introducing-chatgpt-agent/">openai.com</a>; GPT-2, <a href="https://openai.com/index/better-language-models/">openai.com</a> and <a href="https://openai.com/index/gpt-2-1-5b-release/">full release</a>; pause letter, <a href="https://futureoflife.org/open-letter/pause-giant-ai-experiments/">futureoflife.org</a>; extinction statement, <a href="https://www.safe.ai/work/statement-on-ai-risk">safe.ai</a>.</li>
+<li>Safety plans: Anthropic RSP, <a href="https://www.anthropic.com/news/anthropics-responsible-scaling-policy">anthropic.com</a>, ASL-3 activation, <a href="https://www.anthropic.com/news/activating-asl3-protections">anthropic.com</a>, GovAI on RSP v3.0, <a href="https://www.governance.ai/analysis/anthropics-rsp-v3-0-how-it-works-whats-changed-and-some-reflections">governance.ai</a>; OpenAI framework update, TechCrunch, April 15, 2025, <a href="https://techcrunch.com/2025/04/15/openai-says-it-may-adjust-its-safety-requirements-if-a-rival-lab-releases-high-risk-ai/">techcrunch.com</a>; Google DeepMind, <a href="https://deepmind.google/discover/blog/strengthening-our-frontier-safety-framework/">deepmind.google</a>; AI-written code, Fortune, January 29, 2026, <a href="https://fortune.com/2026/01/29/100-percent-of-code-at-anthropic-and-openai-is-now-ai-written-boris-cherny-roon/">fortune.com</a>.</li>
+<li>Governments: Bletchley Declaration, <a href="https://www.gov.uk/government/publications/ai-safety-summit-2023-the-bletchley-declaration/the-bletchley-declaration-by-countries-attending-the-ai-safety-summit-1-2-november-2023">gov.uk</a>; Executive Order 14110 fact sheet, <a href="https://bidenwhitehouse.archives.gov/briefing-room/statements-releases/2023/10/30/fact-sheet-president-biden-issues-executive-order-on-safe-secure-and-trustworthy-artificial-intelligence/">archives</a>, and its revocation, <a href="https://www.whitehouse.gov/presidential-actions/2025/01/initial-rescissions-of-harmful-executive-orders-and-actions/">whitehouse.gov</a>; Paris summit, TechCrunch, February 11, 2025, <a href="https://techcrunch.com/2025/02/11/as-us-and-uk-refuse-to-sign-ai-action-summit-statement-countries-fail-to-agree-on-the-basics">techcrunch.com</a>; EU AI Act delays, Orrick, July 2026, <a href="https://www.orrick.com/ja-JP/Insights/2026/07/EU-AI-Act-Update-Digital-Omnibus-Finalizes-8-Compliance-Changes">orrick.com</a>; California, <a href="https://techcrunch.com/2024/09/29/gov-newsom-vetoes-californias-controversial-ai-bill-sb-1047">SB 1047 veto</a> and <a href="https://www.gov.ca.gov/2025/09/29/governor-newsom-signs-sb-53/">SB 53</a>.</li>
 </ul>
 <p class="small">Full disclosure: this was drafted by an AI agent (Claude, working as Jeeves) from an outline, a reading of the 2015 post, and METR's published data. The jagged frontier applies to this page too, so poke it.</p>
 </footer>
@@ -458,6 +514,47 @@ document.getElementById('hz').innerHTML=HZ.map(([n,d,m],i)=>{const p=(Math.log(m
 put('fork',`<path d="M30 330 L250 270" stroke="${INK}" stroke-width="3" fill="none"/><path d="M250 270 Q 400 250 430 70" stroke="${RED}" stroke-width="4" fill="none" stroke-dasharray="10 8"/><path d="M250 270 Q 380 200 580 190" stroke="${BLUE}" stroke-width="4" fill="none" stroke-dasharray="10 8"/><path d="M250 270 L580 290" stroke="${INK}" stroke-width="4" fill="none" stroke-dasharray="10 8"/>`
  +`<g class="bob"><path d="M430 62 l-12 30 l24 0 z" fill="${RED}" stroke="${INK}" stroke-width="2"/></g><text x="452" y="84" font-size="21" fill="${RED}">the rocket</text><text x="470" y="176" font-size="21" fill="${BLUE}">the S-curve</text><text x="430" y="324" font-size="21" fill="${INK}">the steady climb</text>`
  +guy(160,320,1.05,'point')+guy(215,305,1.05,'think')+guy(95,338,1.05,'up',{shock:true})+say(20,40,['Which one','are we on?'],{tx:95,ty:250}));
+
+/* forecasts scored */
+const SC=[
+['Go: experts thought a computer beating a top pro was about ten years away.','Before 2016','AlphaGo beat a European champion in January 2016. MIT Technology Review: "a Decade Earlier Than Expected."','early','Early'],
+['Math olympiad gold by 2025? Paul Christiano gave it under 8%. Eliezer Yudkowsky gave it over 16%.','February 2022','Google DeepMind\'s Gemini Deep Think scored 35 of 42, gold-medal level, in July 2025.','early','Early'],
+['Truck driving: experts guessed AI would beat humans by 2027.','2017 expert survey','Aurora started fully driverless freight runs from Dallas to Houston in May 2025. One route, not every highway.','early','Early'],
+['Human-level AI: 50% chance by about 2061.','2017 expert survey','The same kind of survey said 2059 in 2022, then 2047 in 2023, with 2,778 researchers. The date keeps getting closer.','early','Moving closer'],
+['A computer passes the Turing test by 2029.','Ray Kurzweil, 2005','In a 2025 UC San Diego study, people picked GPT-4.5 as the human 73% of the time in five-minute chats. Kurzweil\'s own test is longer and harder.','right','Right (short version)'],
+['Stop training radiologists. AI will beat them within about 5 to 10 years.','Geoffrey Hinton, 2016','Radiologists are in short supply and averaged $571,000 in pay in 2025. Hinton later said he overestimated the speed.','wrong','Wrong'],
+['Fully self-driving Teslas, on one deadline after another.','Elon Musk, many times','Still not here for Tesla owners in 2026. Meanwhile Waymo reported 500,000 paid driverless rides a week in 10 US cities in March 2026.','wrong','Late'],
+['Human-level AI by about 2040, the expert median Tim Urban cited.','Wait But Why, 2015','Not yet. The 2023 survey says 2047, but those dates keep sliding earlier.','yet','Not yet'],
+['The Singularity arrives in 2045.','Ray Kurzweil, 2005, and again in 2024','Still ahead. He says he\'s sticking with it.','yet','Not yet'],
+['AI writes a bestselling book by 2049.','2017 expert survey','No verified AI-written bestseller yet.','yet','Not yet']];
+const KEY={early:['Came true early or moving closer','var(--red)'],right:['Came true','var(--blue)'],wrong:['Wrong or late','var(--ink)'],yet:['Not yet','#9a9a9a']};
+document.getElementById('score').innerHTML=SC.map(([q,w,h,c,l])=>`<div class="srow"><div class="q"><b>${q}</b> <span class="small">(${w})</span><small>${h}</small></div><span class="chip c-${c}">${l}</span></div>`).join('');
+const cnt={};SC.forEach(r=>cnt[r[3]]=(cnt[r[3]]||0)+1);
+document.getElementById('tally').innerHTML=Object.keys(KEY).filter(k=>cnt[k]).map(k=>`<span style="flex:${cnt[k]};background:${KEY[k][1]}">${cnt[k]}</span>`).join('');
+document.getElementById('tallyKey').textContent=Object.keys(KEY).filter(k=>cnt[k]).map(k=>`${KEY[k][0]}: ${cnt[k]}`).join(' · ');
+
+/* lines we drew */
+const LN=[
+['The box','Keep a powerful AI sealed off: text only, no internet, no running its own code. (A famous thought experiment from 2002.)','In March 2023 ChatGPT got web browsing and the power to run code. By July 2025, agents could take actions on their own for a user. It never became a rule.',0],
+['Too dangerous to release','February 2019: OpenAI held back its GPT-2 model over "concerns about malicious applications."','Nine months later it released the full model, saying it had seen "no strong evidence of misuse."',0],
+['The Turing test','For 75 years, the classic sign that a machine could think.','A short version was passed in a 2025 study. The authors said it measures how human something sounds, not how smart it is. Nothing slowed down.',0],
+['The pause letter','March 2023: more than 30,000 people, including top AI scientists, asked labs to pause anything stronger than GPT-4 for six months.','No lab paused.',0],
+['The extinction warning','May 2023: the heads of the biggest labs signed one sentence saying the risk of extinction from AI should be "a global priority."','The labs kept building, and started writing their own safety plans.',0],
+['Anthropic\'s safety plan','2023: if safeguards fall behind, pause training more powerful models.','May 2025: it switched on stronger protections for a new model as a precaution. February 2026: its updated plan dropped the implied promise to pause.',1],
+['OpenAI\'s safety plan','2023: tie stronger safeguards to "High" and "Critical" risk levels.','July 2025: it treated its new agent as high risk for biology and chemistry, as a precaution. But its April 2025 update said it "may adjust" its rules if a rival ships something risky.',1],
+['Google DeepMind\'s safety plan','Frontier Safety Framework, updated in 2025 and 2026.','This one got stricter: it now covers AI that tries to manipulate people or stop humans from shutting it down.',2],
+['Governments','November 2023: 28 countries and the EU warned of "serious, even catastrophic, harm." The US ordered labs to share safety test results.','The US cancelled that order in January 2025. The US and UK skipped the 2025 Paris statement. The EU pushed key AI Act deadlines to 2027 and 2028. California vetoed a strict bill in 2024, then passed a transparency law in 2025.',0],
+['Don\'t let AI build AI','An old worry: an AI that improves itself could speed up out of control.','By January 2026, Anthropic said AI wrote 70% to 90% of its own company\'s code. Humans still review it and still decide.',0]];
+document.getElementById('lineList').innerHTML=LN.map(([t,a,b,h])=>`<div class="lrow"><div class="said"><b class="k">We said: ${t}</b>${a}</div><div class="then${h?' held':''}"><b class="k">${h===2?'Then: it held':h===1?'Then: partly held':'Then'}</b>${b}</div></div>`).join('');
+
+/* goalpost drawing */
+const post=(x,c,op,dash)=>`<g opacity="${op}" stroke="${c}" stroke-width="5" fill="none" ${dash?'stroke-dasharray="8 7"':''}><path d="M${x} 250 V150 M${x+70} 250 V150 M${x-6} 150 H${x+76}"/></g>`;
+put('goal',`<line x1="0" y1="252" x2="600" y2="252" stroke="${INK}" stroke-width="3"/>`
+ +post(70,'#9a9a9a',.6,true)+`<text x="56" y="276" font-size="17" fill="#6b6b6b">Turing test</text>`
+ +post(220,'#9a9a9a',.6,true)+`<text x="196" y="276" font-size="17" fill="#6b6b6b">too dangerous</text>`
+ +`<g transform="rotate(-8 470 200)">${post(430,RED,1,false)}</g><text x="420" y="282" font-size="18" fill="${RED}">the line, today</text>`
+ +guy(408,250,1.05,'hold')+say(300,16,['Okay, NOW',"it's serious."],{tx:395,ty:160})
+ +guy(150,250,1.05,'think'));
 
 /* footnotes */
 document.querySelectorAll('.fn').forEach(bt=>bt.addEventListener('click',()=>{const n=document.getElementById('n'+bt.dataset.n);const on=n.classList.toggle('on');bt.setAttribute('aria-expanded',on);}));
